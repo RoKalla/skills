@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "[target-branch]"
 license: MIT
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 Review this PR as a senior engineer who is already familiar with the repository.
@@ -226,9 +226,21 @@ Number the findings `#1`, `#2`, … in severity order, Critical first. For every
 **Location:** `path/to/file:line` or `path/to/file:start-end`, as line numbers in the reviewed (`HEAD`) version of the file; `General` when the finding isn't tied to a line
 **Issue:** What is wrong
 **Why:** Why this matters and under what conditions it can occur
+**Evidence:** What you checked that confirms it: the code path, the doc that does or doesn't cover it, or the dependency source you read
 **Recommendation:** A concrete way to fix it
 
 When possible, explain the issue using the repository's documented standards, existing patterns, or code as evidence rather than generic best practices.
+
+### Verify each finding
+
+Every finding goes to the author as a claim they have to answer, so each one must survive a check before it's reported:
+
+* **Trigger**: re-read the cited lines at `HEAD` and name the concrete input or state that makes it go wrong. No trigger, no finding.
+* **Dependencies**: a claim about how a library or framework behaves (caching, locking, retries, how it decodes empty values) is checked in its source (module cache, `node_modules`, vendored code) or its docs, never inferred from the call site.
+* **Already documented**: before recommending "document X" or reporting a known trade-off, search the PR's own docs, code comments, and description for it. If they already state the behaviour as intended, the finding is done; report it only if that documented design is itself wrong, and quote the doc. If they cover it partly, quote what's there and name the exact gap.
+* **Impact**: severity follows realistic impact in this deployment. A deliberate trade-off the code or docs explain is Low at most.
+
+The **Evidence** line records the check. Findings that fail it are dropped; list them in one line each under **Checked and dropped**, with the reason, so the user sees they were considered.
 
 ### Questions
 
@@ -239,7 +251,7 @@ When a judgement depends on the author's intent and the code, PR, and requiremen
 **Question:** What you need to know
 **Why:** What changes depending on the answer, e.g. "if this endpoint is public, this is a High authz bug"
 
-Don't use a question to soften a finding you could verify yourself: check the code first.
+A question is for what only the author knows. Answer it yourself first from the code, the docs, and the dependencies. When the answer lives outside this repo (another service that calls this one, deployment config, an identity provider), add **Settle by:** naming where it lives and what to look at, so the user can settle it before anything is posted.
 
 ## Final assessment
 

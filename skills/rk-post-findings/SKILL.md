@@ -4,7 +4,7 @@ description: "Post the rk-review findings from this conversation to the PR in on
 disable-model-invocation: true
 license: MIT
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 Post the findings of the code review in this conversation to its PR, as **one batch**: a single review on GitHub, a single comment everywhere else. One batch means one notification and a PR that isn't spammed.
@@ -42,7 +42,17 @@ Done when: you have the findings, the verdict, the PR, and a reviewed commit equ
 
 Earlier runs left posts containing the marker `<!-- rk-review -->`: reviews, review threads, comments. Read them. A finding is **already posted** when an open earlier thread or comment covers the same issue at the same location; leave it out of the new post. If an earlier finding looks fixed by the current code, say so in the summary text; resolving threads is the author's call.
 
-## 3. Build the draft
+## 3. Re-check what goes out
+
+The conversation after the review often settles things: the user answers a question, calls a finding expected, or you check another repo. A post that asks the author for work already done, or asks a question already answered, costs them a reply and buys nothing. For each finding or question you're about to post, and for anything the user asks you to add (a recommendation, "ask them to document X"):
+
+* **Settled here?** If this conversation answered the question or resolved the finding, leave it out.
+* **Still true at the PR head?** Re-read the cited lines.
+* **Already done?** If it asks for docs, tests, or a change, search the PR's current files for it (e.g. grep the README for the behaviour). Leave out what's covered. If it's partly covered, narrow the ask to the exact gap and quote what's already there.
+
+Done when: every item left asks the author for something not yet done, or a question nobody has answered, and you can say for each one what you checked.
+
+## 4. Build the draft
 
 Every post starts with the marker line `<!-- rk-review -->`. It's invisible when rendered and lets later runs find the post.
 
@@ -73,9 +83,11 @@ The checkboxes let the author tick findings off where the platform renders task 
 
 Link formats: GitLab `<repo-url>/-/blob/<sha>/<path>#L<line>`, Azure `<repo-url>?path=/<path>&version=GC<sha>&line=<line>`, Bitbucket `<repo-url>/src/<sha>/<path>#lines-<line>`.
 
-## 4. Confirm, then post
+Copy every identifier in the draft (paths, functions, env vars, product and section names) from the code or docs rather than retyping it, then proofread the draft against them.
 
-Show the user the draft exactly as it will be posted, with the PR URL, which finding goes where (line comment, review body, or comment), and which findings were left out as already posted. **Post only after the user approves**; apply their edits first.
+## 5. Confirm, then post
+
+Show the user the draft exactly as it will be posted, with the PR URL, which finding goes where (line comment, review body, or comment), and which findings were left out and why: already posted, settled in this conversation, or already done in the PR (with what you found). **Post only after the user approves**; apply their edits first.
 
 Post in one call, writing the JSON payload to a temp file:
 
